@@ -41,14 +41,22 @@ const server = http.createServer(async (req, res) => {
     try {
         const m = getMeting(source);
         let out;
-        if (types === 'search') {
+                if (types === 'search') {
             out = JSON.parse(await m.search(name, { page: 1, limit: count }));
         } else if (types === 'url') {
-            out = JSON.parse(await m.url(id, 320));
+            out = JSON.parse(await m.url(id, Number(u.searchParams.get('br') || 320)));
         } else if (types === 'lyric') {
             out = JSON.parse(await m.lyric(id));
         } else if (types === 'pic') {
             out = JSON.parse(await m.pic(id, size));
+        } else if (types === 'album-search') {
+            const r = await fetch(`https://music.163.com/api/search/get?csrf_token=&s=${encodeURIComponent(name)}&type=10&offset=0&total=true&limit=${count}`, {
+                headers: { 'User-Agent': 'Mozilla/5.0', 'Referer': 'https://music.163.com', 'Cookie': 'os=pc' }
+            });
+            const j = await r.json();
+            out = (j.result && j.result.albums) || [];
+        } else if (types === 'album-songs') {
+            out = JSON.parse(await m.album(id));
         } else {
             res.writeHead(400);
             return res.end(JSON.stringify({ error: 'unknown types' }));
