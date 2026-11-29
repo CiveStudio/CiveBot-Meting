@@ -1,0 +1,1 @@
+printf "在这里粘贴网易云 cookie（MUSIC_U、__csrf 等）\n" > .cookie.example
